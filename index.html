@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Editor tarjeta presentación</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -13,32 +15,44 @@
     <h1>Editor de Tarjeta de Héroe</h1>
 
     <div class="main-container">
-        <aside class="controls">
+        <aside class="controls" id="controls">
             <section class="grupo">
                 <h3>Información Personal</h3>
-                <input type="text" id="in-btag" placeholder="BattleTag">
-                <input type="text" id="in-genero" placeholder="Género">
-                <input type="text" id="in-prons" placeholder="Pronombres">
-                <input type="text" id="in-cumpleanyos" placeholder="Cumpleaños">
-                <input type="text" id="in-anyo" placeholder="Año Comienzo">
-                <input type="text" id="in-plataforma" placeholder="Plataforma">
-                <input type="text" id="in-pais" placeholder="Pais">
+                <input type="text" data-field="btag" placeholder="BattleTag" autocomplete="off">
+                <input type="text" data-field="genero" placeholder="Género" autocomplete="off">
+                <input type="text" data-field="prons" placeholder="Pronombres" autocomplete="off">
+                <input type="text" data-field="cumpleanyos" placeholder="Cumpleaños" autocomplete="off">
+                <input type="text" data-field="anyo" placeholder="Año Comienzo" autocomplete="off">
+                <input type="text" data-field="plataforma" placeholder="Plataforma" autocomplete="off">
+                <input type="text" data-field="pais" placeholder="País" autocomplete="off">
             </section>
 
             <section class="grupo">
                 <h3>Tus preferencias</h3>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                    <div><label>Héroe Fav:</label><input type="text" id="in-heroeFav" placeholder="Lifeweaver"
-                            class="input-valor"></div>
-                    <div><label>Héroe Odiado:</label><input type="text" id="in-heroeOdiado" placeholder="Zarya"
-                            class="input-valor"></div>
-                    <div><label>Mapa Fav:</label><input type="text" id="in-mapaFav" placeholder="King's Row"
-                            class="input-valor"></div>
-                    <div><label>Mapa Odiado:</label><input type="text" id="in-mapaOdiado" placeholder="Aatlis"
-                            class="input-valor"></div>
-                    <div><label>Skin Fav:</label><input type="text" id="in-skinFav" placeholder="Lego (Bastion)"
-                            class="input-valor"></div>
-                    <div><label>Modo Fav:</label><input type="text" id="in-modoFav" placeholder="Híbrido" class="input-valor">
+                <div class="grid-2">
+                    <div>
+                        <label for="in-heroeFav">Héroe Fav:</label>
+                        <input type="text" id="in-heroeFav" data-field="heroeFav" placeholder="Lifeweaver">
+                    </div>
+                    <div>
+                        <label for="in-heroeOdiado">Héroe Odiado:</label>
+                        <input type="text" id="in-heroeOdiado" data-field="heroeOdiado" placeholder="Zarya">
+                    </div>
+                    <div>
+                        <label for="in-mapaFav">Mapa Fav:</label>
+                        <input type="text" id="in-mapaFav" data-field="mapaFav" placeholder="King's Row">
+                    </div>
+                    <div>
+                        <label for="in-mapaOdiado">Mapa Odiado:</label>
+                        <input type="text" id="in-mapaOdiado" data-field="mapaOdiado" placeholder="Aatlis">
+                    </div>
+                    <div>
+                        <label for="in-skinFav">Skin Fav:</label>
+                        <input type="text" id="in-skinFav" data-field="skinFav" placeholder="Lego (Bastion)">
+                    </div>
+                    <div>
+                        <label for="in-modoFav">Modo Fav:</label>
+                        <input type="text" id="in-modoFav" data-field="modoFav" placeholder="Híbrido">
                     </div>
                 </div>
             </section>
@@ -50,18 +64,15 @@
 
             <section class="grupo">
                 <h3>Competitivo (Peak)</h3>
-                <div id="grid-competitivo"></div>
+                <div id="grid-competitivo" class="rank-grid"></div>
             </section>
 
-            
-            
             <section class="grupo">
                 <h3>Horas en roles</h3>
-                <label>Horas en roles</label>
-                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-                    <input type="text" id="in-horas-0" placeholder="0" class="input-valor" placeholder="Horas Tanque">
-                    <input type="text" id="in-horas-1" placeholder="0" class="input-valor" placeholder="Horas DPS">
-                    <input type="text" id="in-horas-2" placeholder="0" class="input-valor" placeholder="Horas Apoyo">
+                <div class="horas-roles">
+                    <input type="text" data-rol-horas="0" placeholder="0" aria-label="Horas Tanque">
+                    <input type="text" data-rol-horas="1" placeholder="0" aria-label="Horas DPS">
+                    <input type="text" data-rol-horas="2" placeholder="0" aria-label="Horas Apoyo">
                 </div>
             </section>
 
@@ -74,49 +85,42 @@
                 <h3>- Nivel con Héroes (Top 10)</h3>
                 <div id="cont-topMenos"></div>
             </section>
-
-           
         </aside>
+
         <main class="canvas-area">
             <canvas id="canvas"></canvas>
-            <div style="display:flex; gap:10px; margin-top:15px; width:100%; max-width:900px; justify-content:center;">
-                <button id="btn-guia" onclick="document.getElementById('modal-guia').style.display='flex'"
-                    style="padding:12px 24px; background:#2f3136; color:white; border:1px solid #444; border-radius:6px; font-size:1rem; font-weight:bold; cursor:pointer; text-transform:uppercase; letter-spacing:1px;">
-                    ❓ Guía de uso
-                </button>
-                <button id="btn-descargar" class="btn-primary"
-                    style="padding:15px 40px; font-size:1.1rem; flex:1; max-width:400px;">
-                    DESCARGAR TARJETA
-                </button>
+            <div class="acciones">
+                <button type="button" id="btn-guia" class="btn-secondary">❓ Guía de uso</button>
+                <button type="button" id="btn-descargar" class="btn-primary">Descargar Tarjeta</button>
             </div>
         </main>
-
-        <div style="display:none;" id="panel-derecho-placeholder"></div>
-
-        <!-- Modal Guía -->
-        <div id="modal-guia" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:2000; align-items:center; justify-content:center;">
-            <div style="background:#1e2124; border:1px solid #FE0000; border-radius:12px; padding:30px; max-width:520px; width:90%; position:relative; max-height:85vh; overflow-y:auto;">
-                <h3 style="color:#FE0000; text-transform:uppercase; margin-bottom:20px; font-size:1.1rem; letter-spacing:1px;">Guía de uso</h3>
-                <button onclick="document.getElementById('modal-guia').style.display='none'"
-                    style="position:absolute; top:15px; right:15px; background:none; border:none; color:white; font-size:1.4rem; cursor:pointer; line-height:1;">✕</button>
-                <ul class="tip-list-derecha">
-                    <li><strong>Tus preferencias:</strong> Aquí pon tus preferencias. Escuchamos y no juzgamos.</li>
-                    <li><strong>Sin Rango:</strong> Pulsa los iconos de rol (Tanque, DPS...) en Competitivo para marcar la <strong>X</strong>.</li>
-                    <li><strong>Nivel de habilidad:</strong> Clica en las caras de los héroes para marcar tu nivel (Main, Practicando...). Se puede quitar la marca o cambiarla por si te equivocaste.</li>
-                    <li><strong>Buscador:</strong> En los Tops de Héroes, usa la barra de búsqueda del desplegable para encontrarlos más rápido.</li>
-                    <li><strong>Descarga:</strong> Recomendado usar PC o móvil en horizontal. Se generará un PNG en alta calidad.</li>
-                </ul>
-            </div>
-        </div>
-
     </div>
-    <div id="mini-menu" class="floating-menu" style="display: none;">
-        <div class="menu-option" data-nivel="main" style="color: #00ffff;">Main</div>
-        <div class="menu-option" data-nivel="puedojugar" style="color: #00ff00;">Puedo Jugar</div>
-        <div class="menu-option" data-nivel="necesidad" style="color: #ffff00;">Necesidad</div>
-        <div class="menu-option" data-nivel="practicando" style="color: #ff8c00;">Practicando</div>
-        <div class="menu-option" data-nivel="nunca" style="color: #ff0000;">Nunca</div>
-        <div class="menu-option" data-nivel="none" style="color: #ffffff;">Quitar Marca</div>
+
+    <!-- Guía de uso -->
+    <dialog id="modal-guia" class="modal" aria-labelledby="titulo-guia">
+        <div class="modal__contenido">
+            <h3 id="titulo-guia">Guía de uso</h3>
+            <form method="dialog">
+                <button class="modal__cerrar" aria-label="Cerrar">✕</button>
+            </form>
+            <ul class="guia-lista">
+                <li><strong>Tus preferencias:</strong> Aquí pon tus preferencias. Escuchamos y no juzgamos.</li>
+                <li><strong>Sin Rango:</strong> Pulsa los iconos de rol (Tanque, DPS...) en Competitivo para marcar la <strong>X</strong>.</li>
+                <li><strong>Nivel de habilidad:</strong> Clica en las caras de los héroes para marcar tu nivel (Main, Practicando...). Se puede quitar la marca o cambiarla por si te equivocaste.</li>
+                <li><strong>Buscador:</strong> En los Tops de Héroes, usa la barra de búsqueda del desplegable para encontrarlos más rápido.</li>
+                <li><strong>Descarga:</strong> Recomendado usar PC o móvil en horizontal. Se generará un PNG en alta calidad.</li>
+            </ul>
+        </div>
+    </dialog>
+
+    <!-- Menú flotante de nivel de habilidad -->
+    <div id="mini-menu" class="floating-menu" hidden>
+        <button type="button" class="menu-option" data-action="set-nivel" data-nivel="main">Main</button>
+        <button type="button" class="menu-option" data-action="set-nivel" data-nivel="puedojugar">Puedo Jugar</button>
+        <button type="button" class="menu-option" data-action="set-nivel" data-nivel="necesidad">Necesidad</button>
+        <button type="button" class="menu-option" data-action="set-nivel" data-nivel="practicando">Practicando</button>
+        <button type="button" class="menu-option" data-action="set-nivel" data-nivel="nunca">Nunca</button>
+        <button type="button" class="menu-option" data-action="set-nivel" data-nivel="none">Quitar Marca</button>
     </div>
 
     <script src="script.js"></script>

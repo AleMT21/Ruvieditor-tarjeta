@@ -1,186 +1,141 @@
+/* ==========================================================================
+   Tipografía y variables
+   ========================================================================== */
 @font-face {
     font-family: 'Faster Stroker';
-    src: url('Faster Stroker.otf');
+    src: url('Faster Stroker.otf') format('opentype');
+    font-display: swap;
 }
 
+:root {
+    --rojo: #FE0000;
+    --panel: #1e2124;
+    --campo: #2f3136;
+    --hover: #40444b;
+    --borde: #444;
+    --borde-suave: #333;
+    --texto-tenue: #aaa;
+    --texto-guia: #bbb;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'Barlow', sans-serif;
 }
 
 body {
-    background-image: url('Fondo_Hex.jpg'); 
-    background-size: cover;              
-    background-repeat: no-repeat;        
-    background-position: center;        
-    background-attachment: fixed;        
+    background: url('Fondo_Hex.jpg') center / cover no-repeat fixed;
     color: white;
     font-family: 'Barlow', sans-serif;
     padding: 10px;
-    overflow-y: auto;
 }
+
+button,
+input {
+    font-family: inherit;
+}
+
 h1 {
-    font-family: 'Faster Stroker', sans-serif !important;;
+    font-family: 'Faster Stroker', sans-serif;
     font-style: italic;
     text-align: center;
     font-size: clamp(2rem, 4vw, 3.5rem);
-    color: #FE0000;
-    text-shadow: 3px 3px 0px #000;
+    color: var(--rojo);
+    text-shadow: 3px 3px 0 #000;
     margin-bottom: 10px;
 }
 
+label {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--texto-tenue);
+    margin-bottom: 5px;
+}
+
+input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    background: var(--campo);
+    border: 1px solid var(--borde);
+    color: white;
+    font-size: 1.3rem;
+    border-radius: 6px;
+    margin-bottom: 10px;
+}
+
+/* ==========================================================================
+   Layout
+   ========================================================================== */
 .main-container {
     display: flex;
     gap: 20px;
     align-items: stretch;
+    justify-content: center;
     max-width: 1800px;
     margin: 0 auto;
-    justify-content: center;
-    padding: 20px;    
+    padding: 20px;
 }
 
 .controls {
     flex: 0 0 320px;
     max-width: 320px;
-    background: #1e2124;
-    padding: 20px;
-    border-radius: 12px;
     height: 138.5vh;
+    padding: 20px;
+    background: var(--panel);
+    border: 1px solid var(--borde-suave);
+    border-radius: 12px;
     overflow-y: auto;
-    border: 1px solid #333;
-}
-
-.grupo h3 {
-    font-size: 1.1rem;
-    color: #FE0000;
-    text-transform: uppercase;
-    margin-bottom: 15px;
-    border-bottom: 1px solid #333;
-    padding-bottom: 5px;
-}
-
-label {
-    font-size: 0.9rem;
-    color: #aaa;
-    margin-bottom: 5px;
-    display: block;
-}
-
-input[type="text"],
-input[type="number"] {
-    width: 100%;
-    padding: 10px;
-    background: #2f3136;
-    border: 1px solid #444;
-    color: white;
-    font-size: 1.3rem;
-    border-radius: 6px;
-    margin-bottom: 10px;
-    font-family: 'Barlow', sans-serif;
-}
-
-.custom-select-container {
-    position: relative;
-    margin-bottom: 10px;
-}
-
-.custom-select-container input[type="text"] {
-    height: 53px;
-    margin-bottom: 0;
-    font-size: 1.2rem;
-    display: flex;
-    align-items: center;
-}
-
-.custom-select-container>div {
-    display: grid;
-    grid-template-columns: 1fr 80px;
-    gap: 5px;
-    margin-bottom: 8px;
-    align-items: stretch;
-}
-
-.select-box {
-    display: flex;
-    align-items: center;
-    background: #2f3136;
-    padding: 8px;
-    border: 1px solid #444;
-    border-radius: 6px;
-    cursor: pointer;
-    gap: 10px;
-}
-
-.select-box span {
-    font-size: 1.2rem;
-}
-
-.select-items {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    z-index: 99;
-    background: #2f3136;
-    border: 1px solid #FE0000;
-    max-height: 200px;
-    overflow-y: auto;
-    display: none;
-}
-
-.opcion-heroe {
-    display: flex;
-    align-items: center;
-    padding: 8px;
-    gap: 10px;
-    cursor: pointer;
-}
-
-.opcion-heroe:hover {
-    background: #40444b;
-}
-
-.icon-ui {
-    width: 35px;
-    height: 35px;
-    border-radius: 4px;
-    object-fit: cover;
 }
 
 .canvas-area {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-width: 0;
 }
 
 canvas {
-    max-width: 100%; 
-    height: auto;   
-    border-radius: 8px; 
-    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
 }
 
-.canvas-footer {
-    margin-top: 15 px;
-    text-align: center;
+.acciones {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 900px;
+    margin-top: 15px;
+}
+
+/* ==========================================================================
+   Botones
+   ========================================================================== */
+.btn-primary,
+.btn-secondary {
+    font-weight: bold;
+    text-transform: uppercase;
+    border-radius: 6px;
+    cursor: pointer;
 }
 
 .btn-primary {
+    flex: 1;
     min-width: 250px;
-    padding: clamp(10px, 1.5vh, 15px) 30px;
-    background: #FE0000;
+    max-width: 400px;
+    padding: 15px 40px;
+    background: var(--rojo);
     color: white;
-    font-weight: bold;
     border: none;
-    border-radius: 6px;
-    font-size: clamp(1rem, 1.2vw, 1.3rem);
-    cursor: pointer;
-    text-transform: uppercase;
+    font-size: 1.1rem;
 }
 
 .btn-primary:disabled {
@@ -188,10 +143,49 @@ canvas {
     cursor: wait;
 }
 
-.tip {
-    font-size: 0.9rem;
-    color: #666;
-    margin-top: 5px;
+.btn-secondary {
+    padding: 12px 24px;
+    background: var(--campo);
+    color: white;
+    border: 1px solid var(--borde);
+    font-size: 1rem;
+    letter-spacing: 1px;
+}
+
+/* ==========================================================================
+   Formulario (panel izquierdo)
+   ========================================================================== */
+.grupo h3 {
+    font-size: 1.1rem;
+    color: var(--rojo);
+    text-transform: uppercase;
+    margin-bottom: 15px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--borde-suave);
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.modo-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.modo-row input {
+    width: 80px;
+    text-align: center;
+}
+
+.horas-roles {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
 }
 
 .icon-ui {
@@ -201,91 +195,268 @@ canvas {
     object-fit: cover;
 }
 
-.floating-menu {
-    position: absolute;
-    background: #1e2124;
-    border: 2px solid #FE0000;
-    border-radius: 8px;
-    padding: 8px;
-    z-index: 1000;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+/* ==========================================================================
+   Desplegables (héroes y peak)
+   ========================================================================== */
+.dropdown {
+    position: relative;
 }
 
-.menu-option {
-    padding: 10px 18px;
+.select-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px;
+    background: var(--campo);
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    color: inherit;
+    font: inherit;
+    text-align: left;
     cursor: pointer;
-    font-family: 'Barlow', sans-serif;
-    font-weight: bold;
-    text-transform: uppercase;
-    font-size: 0.9rem;
-    transition: background 0.2s;
 }
 
-.menu-option:hover {
-    background: #2f3136;
+.select-box span {
+    font-size: 1.2rem;
 }
 
-.search-bar {
-    width: 95%;
-    margin: 5px auto;
+.select-items {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 99;
+    max-height: 200px;
+    overflow-y: auto;
+    background: var(--campo);
+    border: 1px solid var(--rojo);
+}
+
+.select-items.abierto {
     display: block;
+}
+
+.select-items.hacia-arriba {
+    top: auto;
+    bottom: 100%;
+    margin-bottom: 5px;
+}
+
+.opcion-heroe {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
     padding: 8px;
-    background: #1e2124;
-    border: 1px solid #444;
-    color: white;
-    font-size: 0.9rem;
-    position: sticky;
-    top: 0;
-    z-index: 10;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.opcion-heroe[hidden] {
+    display: none;
+}
+
+.opcion-heroe:hover,
+.opcion-heroe:focus-visible {
+    background: var(--hover);
 }
 
 .heroes-list {
     padding-top: 5px;
 }
 
-.panel-derecho {
-    display: none;
+.select-items .search-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: block;
+    height: 53px;
+    margin: 5px 0 0;
+    font-size: 1.2rem;
 }
 
-.tip-list-derecha {
-    list-style: none;
-    padding: 0;
+/* Fila "héroe + nivel + horas" */
+.hero-row {
+    display: grid;
+    grid-template-columns: 1fr 60px 60px;
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+.hero-row > input {
+    height: 53px;
     margin: 0;
+    font-size: 0.9rem;
+    text-align: center;
 }
 
-.tip-list-derecha li {
-    font-size: 0.85rem;
-    color: #bbb;
+.hero-row .select-box {
+    padding: 5px;
+}
+
+.hero-row .select-box .icon-ui {
+    width: 28px;
+    height: 28px;
+}
+
+.hero-name {
+    font-size: 1rem;
+}
+
+/* Cuadrícula de peak por rol */
+.rank-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    align-items: center;
+    justify-items: center;
+    text-align: center;
+    font-size: 0.8rem;
+}
+
+.peak-cell {
+    width: 100%;
+    max-width: 70px;
+    margin-bottom: 10px;
+}
+
+.peak-box {
+    justify-content: center;
+    height: 53px;
+    padding: 5px;
+}
+
+.peak-box img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.peak-drop {
+    left: 50%;
+    right: auto;
+    width: 80px;
+    overflow-x: hidden;
+    transform: translateX(-50%);
+}
+
+.peak-drop .opcion-heroe {
+    justify-content: center;
+}
+
+/* ==========================================================================
+   Menú flotante de nivel
+   ========================================================================== */
+.floating-menu {
+    position: absolute;
+    z-index: 1000;
+    padding: 8px;
+    background: var(--panel);
+    border: 2px solid var(--rojo);
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+}
+
+.menu-option {
+    display: block;
+    width: 100%;
+    padding: 10px 18px;
+    background: none;
+    border: 0;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: bold;
+    text-align: left;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.menu-option:hover {
+    background: var(--campo);
+}
+
+.menu-option[data-nivel="main"]        { color: #00ffff; }
+.menu-option[data-nivel="puedojugar"]  { color: #00ff00; }
+.menu-option[data-nivel="necesidad"]   { color: #ffff00; }
+.menu-option[data-nivel="practicando"] { color: #ff8c00; }
+.menu-option[data-nivel="nunca"]       { color: #ff0000; }
+.menu-option[data-nivel="none"]        { color: #ffffff; }
+
+/* ==========================================================================
+   Modal de guía
+   ========================================================================== */
+.modal {
+    width: 90%;
+    max-width: 520px;
+    max-height: 85vh;
+    margin: auto;
+    padding: 0;
+    background: var(--panel);
+    color: white;
+    border: 1px solid var(--rojo);
+    border-radius: 12px;
+}
+
+.modal::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+}
+
+.modal__contenido {
+    position: relative;
+    padding: 30px;
+}
+
+.modal h3 {
+    margin-bottom: 20px;
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--rojo);
+}
+
+.modal__cerrar {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: none;
+    border: 0;
+    color: white;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.guia-lista {
+    list-style: none;
+}
+
+.guia-lista li {
     margin-bottom: 12px;
-    line-height: 1.4;
-    border-left: 2px solid #333;
     padding-left: 10px;
+    border-left: 2px solid var(--borde-suave);
+    color: var(--texto-guia);
+    font-size: 0.85rem;
+    line-height: 1.4;
     text-align: justify;
 }
 
-[id^="drop-peak-"] {
-    display: none;
-    position: absolute;
-    background: #2f3136;
-    border: 1px solid #FE0000;
-    z-index: 100;
-    width: 160px;
-}
-
-/* --- MOVIL --- */
-
+/* ==========================================================================
+   Móvil
+   ========================================================================== */
 @media (max-width: 1024px) {
-    body {
-        overflow-y: auto;
-        padding: 10px;
-    }
-
     .main-container {
         flex-direction: column;
         align-items: center;
     }
 
-    .controls, .panel-derecho {
+    .controls {
         flex: none;
         width: 100%;
         max-width: 800px;
@@ -299,54 +470,11 @@ canvas {
     }
 
     canvas {
-        width: 100% !important;
-        height: auto !important;
+        width: 100%;
     }
 
     h1 {
         font-size: 2rem;
         margin-bottom: 15px;
-    }
-}
-
-.tip-box {
-    max-width: 900px;
-    margin: 20px auto 0;
-    padding: 15px;
-    background: rgba(30, 33, 36, 0.8);
-    border-radius: 8px;
-    border-top: 2px solid #FE0000;
-    text-align: left;
-}
-
-.tip-title {
-    color: #FE0000;
-    font-weight: bold;
-    text-transform: uppercase;
-    font-size: 0.9rem;
-    margin-bottom: 10px;
-    letter-spacing: 1px;
-}
-
-.tip-list {
-    list-style: none;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-}
-
-.tip-list li {
-    font-size: 0.85rem;
-    color: #aaa;
-    line-height: 1.4;
-}
-
-.tip-list li strong {
-    color: #fff;
-}
-
-@media (max-width: 800px) {
-    .tip-list {
-        grid-template-columns: 1fr;
     }
 }

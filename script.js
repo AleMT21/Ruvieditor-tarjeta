@@ -1,806 +1,663 @@
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d");
+"use strict";
 
-const generarFilaManual = (xArray, y, w = 35, h = 35) => {
-  return xArray.map((x, i) => ({
-    id: i + 1,
-    x: x,
-    y: y,
-    w: w,
-    h: h,
+(() => {
+  /* ==========================================================================
+     1. CONFIGURACIÓN ESTÁTICA
+     ========================================================================== */
+
+  const FUENTE = "Barlow";
+  const fuente = (px) => `bold ${px}px ${FUENTE}`;
+  const PLACEHOLDER = "placeHolder.png";
+
+  const HEROES = [
+    "Ana", "Anran", "Ashe", "Baptiste", "Bastion", "Brigitte", "Cassidy", "Doctrine",
+    "D.Mon", "D.Va", "Domina", "Doomfist", "Echo", "Emre", "Freja", "Genji", "Hanzo",
+    "Hazard", "Illari", "Jetpack Cat", "JQ", "Junkrat", "Juno", "Kiriko", "Lifeweaver",
+    "Lúcio", "Mauga", "Mei", "Mercy", "Mizuki", "Moira", "Orisa", "Pharah", "Ramattra",
+    "Reaper", "Reinhardt", "Roadhog", "Shion", "Sierra", "Sigma", "Sojourn",
+    "Soldado 76", "Sombra", "Symmetra", "Torbjörn", "Tracer", "Vendetta", "Venture",
+    "Widow", "Winston", "WB", "Wuyang", "Zarya", "Zenyatta",
+  ];
+
+  const MODOS = [
+    { id: "TOTAL",        color: "#FFFFFF", x: 300, y: 1660 },
+    { id: "RÁPIDAS",      color: "#0078FD", x: 225, y: 1543 },
+    { id: "COMPETITIVAS", color: "#E50225", x: 225, y: 1599 },
+    { id: "ARCADE",       color: "#5BCB0D", x: 463, y: 1543 },
+    { id: "CUSTOM",       color: "#9100FF", x: 463, y: 1599 },
+  ];
+
+  const NIVELES = ["main", "puedojugar", "necesidad", "practicando", "nunca"];
+
+  /** Campos de texto de la plantilla (la clave coincide con `data-field` del HTML). */
+  const CAMPOS_TEXTO = {
+    btag:        { x: 221, y: 313, px: 24, mayusculas: true },
+    genero:      { x: 169, y: 360 },
+    prons:       { x: 248, y: 405 },
+    cumpleanyos: { x: 254, y: 451 },
+    anyo:        { x: 268, y: 497 },
+    plataforma:  { x: 250, y: 543 },
+    pais:        { x: 127, y: 589 },
+    heroeFav:    { x: 255, y: 740 },
+    heroeOdiado: { x: 255, y: 791 },
+    mapaFav:     { x: 255, y: 842 },
+    mapaOdiado:  { x: 255, y: 891 },
+    skinFav:     { x: 255, y: 943 },
+    modoFav:     { x: 255, y: 993 },
+  };
+
+  const HORAS_ROLES = { x: 99, y: 1379, salto: 174 };
+
+  const LISTAS = {
+    topMas:   { xIcono: 1445, xNivel: 1529, xHoras: 1620, y: 337,  salto: 64 },
+    topMenos: { xIcono: 1445, xNivel: 1529, xHoras: 1620, y: 1074, salto: 64 },
+  };
+  const TOTAL_POR_LISTA = 10;
+
+  /* --- Honor ------------------------------------------------------------- */
+  const HONOR = [72, 167, 270, 370, 462].map((x, i) => ({ id: i + 1, x, y: 1145, r: 22 }));
+
+  /* --- Competitivo ------------------------------------------------------- */
+  const RANGO_X = [630, 686, 739, 794, 848, 903, 964, 1032, 1109, 1183];
+  const TAM_RANGO = 35;
+
+  const ROLES = [
+    { id: "tanque",      etiqueta: "Tanque",       icono: { x: 560, y: 296, w: 40, h: 40 }, rangoY: 303, peak: { x: 1288, y: 336 } },
+    { id: "dps",         etiqueta: "DPS",          icono: { x: 560, y: 371, w: 40, h: 40 }, rangoY: 375, peak: { x: 1288, y: 411 } },
+    { id: "apoyo",       etiqueta: "Apoyo",        icono: { x: 560, y: 445, w: 40, h: 40 }, rangoY: 450, peak: { x: 1288, y: 485 } },
+    { id: "filaAbierta", etiqueta: "Fila Abierta", icono: { x: 560, y: 520, w: 40, h: 40 }, rangoY: 525, peak: { x: 1288, y: 555 } },
+  ].map((rol) => ({
+    ...rol,
+    rangos: RANGO_X.map((x, i) => ({ id: i + 1, x, y: rol.rangoY, w: TAM_RANGO, h: TAM_RANGO })),
   }));
-};
 
-const generarFilaStats = (x, y, esp) => {
-  return Array(5)
-    .fill()
-    .map((_, i) => ({
-      id: i + 1,
-      x: x + i * esp,
-      y: y,
-      w: 14,
-      h: 22,
-    }));
-};
+  const RANGOS_PEAK = [
+    "Bronce", "Plata", "Oro", "Platino", "Esmeralda",
+    "Diamante", "Master", "Granmaster", "Champion",
+  ];
 
-const COLORES_HEROES = {
-  Ana: "#2E394B",
-  Anran: "#FF1901",
-  Ashe: "#6F1314",
-  Baptiste: "#EDDE6B",
-  Bastion: "#67ECEE",
-  Brigitte: "#67453E",
-  Cassidy: "#782326",
-  Doctrine: "#55031F",
-  "D.Mon": "#B22A32",
-  "D.Va": "#CA4F85",
-  Domina: "#45E6F0",
-  Doomfist: "#302728",
-  Echo: "#3AC1EE",
-  Emre: "#752F00",
-  Freja: "#91B5E4",
-  Genji: "#C9F204",
-  Hanzo: "#0C9BEE",
-  Hazard: "#9B27DF",
-  Illari: "#A28D5D",
-  "Jetpack Cat": "#2895C2",
-  JQ: "#2A94BE",
-  Junkrat: "#D5C77A",
-  Juno: "#C776EA",
-  Kiriko: "#B63E46",
-  Lifeweaver: "#EB8B87",
-  Lúcio: "#587D4A",
-  Mauga: "#A97212",
-  Mei: "#25517A",
-  Mercy: "#D4B06E",
-  Mizuki: "#18D0AC",
-  Moira: "#B35147",
-  Orisa: "#91AE19",
-  Pharah: "#2E7DAE",
-  Ramattra: "#7A549B",
-  Reaper: "#444446",
-  Reinhardt: "#9195AB",
-  Roadhog: "#D68412",
-  Shion: "#D7D7D7",
-  Sierra: "#CF4567",
-  Sigma: "#4FD0E6",
-  Sojourn: "#BEB095",
-  "Soldado 76": "#64696D",
-  Sombra: "#AE64A7",
-  Symmetra: "#25A2E4",
-  Torbjörn: "#B5391E",
-  Tracer: "#E4720F",
-  Vendetta: "#7F0821",
-  Venture: "#ACA43F",
-  Widow: "#5A297A",
-  Winston: "#4D5264",
-  WB: "#D2B57E",
-  Wuyang: "#1D74B7",
-  Zarya: "#C34D99",
-  Zenyatta: "#37E9EC",
-};
+  /** Los rangos más altos se dibujan más anchos; mismo alto que el resto. */
+  const RANGOS_ANCHOS = new Set(["Master", "Granmaster", "Champion", "Top500"]);
+  const PEAK_TAM = {
+    normal: { w: 37, h: 37, dx: 18, dy: 32 },
+    ancho:  { w: 50, h: 37, dx: 25, dy: 32 },
+  };
 
-const HEROES = Object.keys(COLORES_HEROES);
-const MODOS = [
-  "TOTAL",
-  "RÁPIDAS",
-  "COMPETITIVAS",
-  "ARCADE",
-  "CUSTOM",
-];
-const COLORES_MODOS = {
-  TOTAL: "#FFFFFF",
-  RÁPIDAS: "#0078FD",
-  COMPETITIVAS: "#E50225",
-  ARCADE: "#5BCB0D",
-  CUSTOM: "#9100FF",
-};
+  /* --- Héroes clicables en la plantilla ---------------------------------- */
+  const fila = (y, items) => items.map(([nombre, x]) => ({ nombre, x, y }));
 
-const NIVELES_COLORES = {
-  main: "#00D1FF",
-  puedojugar: "#00ff00",
-  necesidad: "#ffff00",
-  practicando: "#ff8c00",
-  nunca: "#ff0000",
-};
+  const GRID_HEROES = [
+    // Tanques
+    ...fila(854, [["D.Mon", 591], ["D.Va", 680], ["Domina", 769], ["Doomfist", 858], ["Hazard", 947], ["JQ", 1036], ["Mauga", 1125], ["Orisa", 1214], ["Ramattra", 1303]]),
+    ...fila(949, [["Reinhardt", 724.5], ["Roadhog", 813.5], ["Sigma", 901.5], ["Winston", 989.5], ["WB", 1078.5], ["Zarya", 1167.5]]),
+    // DPS
+    ...fila(1117, [["Anran", 594], ["Ashe", 683], ["Bastion", 772], ["Cassidy", 858], ["Echo", 947], ["Emre", 1036], ["Freja", 1124], ["Genji", 1212], ["Hanzo", 1301]]),
+    ...fila(1212, [["Junkrat", 595], ["Mei", 683], ["Pharah", 772], ["Reaper", 859], ["Shion", 948], ["Sierra", 1037], ["Sojourn", 1124], ["Soldado 76", 1212.5], ["Symmetra", 1302]]),
+    ...fila(1306, [["Torbjörn", 772], ["Tracer", 859], ["Vendetta", 948], ["Venture", 1037], ["Widow", 1124]]),
+    // Apoyo
+    ...fila(1496, [["Ana", 596], ["Baptiste", 683.5], ["Brigitte", 772], ["Doctrine", 861], ["Illari", 949], ["Jetpack Cat", 1038], ["Juno", 1125], ["Kiriko", 1214], ["Lifeweaver", 1301]]),
+    ...fila(1589, [["Lúcio", 683.5], ["Mercy", 773], ["Mizuki", 861.5], ["Moira", 949], ["Sombra", 1038], ["Wuyang", 1128], ["Zenyatta", 1214]]),
+  ];
+  const HEROE_POR_NOMBRE = new Map(GRID_HEROES.map((h) => [h.nombre, h]));
 
-const IMAGENES_NVL_SRC = {
-  main: "main.png",
-  puedojugar: "puedojugar.png",
-  necesidad: "necesidad.png",
-  practicando: "practicando.png",
-  nunca: "nunca.png",
-};
+  const RADIO_CLIC_HEROE = 30;
+  const TAM_MARCA_NIVEL = 85;
+  const ALTO_DROPDOWN = 200;
 
-const imgPlantilla = new Image();
-const imgVacio = new Image();
-const skillImagesObj = {};
+  /* ==========================================================================
+     2. ESTADO
+     ========================================================================== */
 
-imgPlantilla.src = "Plantilla.png";
-imgVacio.src = "vacio.png";
+  const filaHeroeVacia = () => ({ heroe: null, nivel: "", horas: "" });
 
-Object.keys(IMAGENES_NVL_SRC).forEach((nivel) => {
-  const img = new Image();
-  img.src = IMAGENES_NVL_SRC[nivel];
-  skillImagesObj[nivel] = img;
-});
-
-const todasLasImagenesCargadas = Promise.all([
-  new Promise((resolve) => (imgPlantilla.onload = resolve)),
-  new Promise((resolve) => (imgVacio.onload = resolve)),
-  ...Object.values(skillImagesObj).map(
-    (img) => new Promise((resolve) => (img.onload = resolve)),
-  ),
-]);
-
-todasLasImagenesCargadas.then(() => {
-  canvas.width = imgPlantilla.naturalWidth;
-  canvas.height = imgPlantilla.naturalHeight;
-  document.fonts.ready.then(actualizar);
-});
-
-const imgCache = {};
-function dibujarImagenPerezosa(src, x, y, w, h) {
-    if (imgCache[src] && imgCache[src].complete && imgCache[src].naturalWidth > 0) {
-        ctx.drawImage(imgCache[src], x, y, w, h);
-    } else if (!imgCache[src]) {
-        const img = new Image();
-        img.onload = () => actualizar();
-        img.src = src;
-        imgCache[src] = img;
-    }
-}
-
-const GRID_HEROES = [
-  { nombre: "D.Mon", x: 591, y: 854},
-  { nombre: "D.Va", x: 680, y: 854 },
-  { nombre: "Domina", x: 769, y: 854 },
-  { nombre: "Doomfist", x: 858, y: 854 },
-  { nombre: "Hazard", x: 947, y: 854 },
-  { nombre: "JQ", x: 1036, y: 854 },
-  { nombre: "Mauga", x: 1125, y: 854 },
-  { nombre: "Orisa", x: 1214, y: 854 },
-  { nombre: "Ramattra", x: 1303, y: 854 },
-
-  { nombre: "Reinhardt", x: 724.5, y: 949 },
-  { nombre: "Roadhog", x: 813.5, y: 949 },
-  { nombre: "Sigma", x: 901.5, y: 949 },
-  { nombre: "Winston", x: 989.5, y: 949 },
-  { nombre: "WB", x: 1078.5, y: 949 },
-  { nombre: "Zarya", x: 1167.5, y: 949 },
-
-  { nombre: "Anran", x: 594, y: 1117 },
-  { nombre: "Ashe", x: 683, y: 1117 },
-  { nombre: "Bastion", x: 772, y: 1117 },
-  { nombre: "Cassidy", x: 858, y: 1117 },
-  { nombre: "Echo", x: 947, y: 1117 },
-  { nombre: "Emre", x: 1036, y: 1117 },
-  { nombre: "Freja", x: 1124, y: 1117 },
-  { nombre: "Genji", x: 1212, y: 1117 },
-  { nombre: "Hanzo", x: 1301, y: 1117 },
-
-  { nombre: "Junkrat", x: 595, y: 1212 },
-  { nombre: "Mei", x: 683, y: 1212 },
-  { nombre: "Pharah", x: 772, y: 1212 },
-  { nombre: "Reaper", x: 859, y: 1212 },
-  { nombre: "Shion", x: 948, y: 1212},
-  { nombre: "Sierra", x: 1037, y: 1212},
-  { nombre: "Sojourn", x: 1124, y: 1212 },
-  { nombre: "Soldier: 76", x: 1212.5, y: 1212 },
-  { nombre: "Symmetra", x: 1302, y: 1212 },
-
-  { nombre: "Torbjörn", x: 772, y: 1306 },
-  { nombre: "Tracer", x: 859, y: 1306 },
-  { nombre: "Vendetta", x: 948, y: 1306 },
-  { nombre: "Venture", x: 1037, y: 1306 },
-  { nombre: "Widow", x: 1124, y: 1306 },
-
-  { nombre: "Ana", x: 596, y: 1496 },
-  { nombre: "Baptiste", x: 683.5, y: 1496 },
-  { nombre: "Brigitte", x: 772, y: 1496 },
-  { nombre: "Doctrine", x: 861, y: 1496 },
-  { nombre: "Illari", x: 949, y: 1496 },
-  { nombre: "Jetpack Cat", x: 1038, y: 1496 },
-  { nombre: "Juno", x: 1125, y: 1496 },
-  { nombre: "Kiriko", x: 1214, y: 1496 },
-  { nombre: "Lifeweaver", x: 1301, y: 1496 },
-
-  { nombre: "Lúcio", x: 683.5, y: 1589},
-  { nombre: "Mercy", x: 773, y: 1589 },
-  { nombre: "Mizuki", x: 861.5, y: 1589 },
-  { nombre: "Moira", x: 949, y: 1589 },
-  { nombre: "Sombra", x: 1038, y: 1589 },
-  { nombre: "Wuyang", x: 1128, y: 1589 },
-  { nombre: "Zenyatta", x: 1214, y: 1589 }
-];
-
-
-
-const HITBOXES_EXT = {
-  honor: [
-    { id: 1, x: 72, y: 1145, r: 22 },
-    { id: 2, x: 167, y: 1145, r: 22 },
-    { id: 3, x: 270, y: 1145, r: 22 },
-    { id: 4, x: 370, y: 1145, r: 22 },
-    { id: 5, x: 462, y: 1145, r: 22 },
-  ],
-  competitivo: {
-    tanque: {
-      icono: { x: 560, y: 296, w: 40, h: 40 },
-      rangos: generarFilaManual([630, 686, 739, 794, 848, 903, 964, 1032, 1109, 1183], 303  ),
+  const estado = {
+    campos: {
+      btag: "USUARIO#1234", genero: "", prons: "", cumpleanyos: "DD-MM-YYYY",
+      anyo: "", plataforma: "", pais: "",
+      heroeFav: "", heroeOdiado: "", mapaFav: "", mapaOdiado: "", skinFav: "", modoFav: "",
     },
-    dps: {
-      icono: { x: 560, y: 371, w: 40, h: 40 },
-      rangos: generarFilaManual([630, 686, 739, 794, 848, 903, 964, 1032, 1109, 1183], 375),
-    },
-    apoyo: {
-      icono: { x: 560, y: 445, w: 40, h: 40 },
-      rangos: generarFilaManual([630, 686, 739, 794, 848, 903, 964, 1032, 1109, 1183], 450),
-    },
-    filaAbierta: {
-      icono: { x: 560, y: 520, w: 40, h: 40 },
-      rangos: generarFilaManual([630, 686, 739, 794, 848, 903, 964, 1032, 1109, 1183], 525),
-    },
+    horasRoles: ["", "", ""],
+    horasModos: Object.fromEntries(MODOS.map((m) => [m.id, ""])),
+    honor: 1,
+    competitivo: Object.fromEntries(
+      ROLES.map((r) => [r.id, { rango: null, x: false, peak: "" }]),
+    ),
+    topMas: Array.from({ length: TOTAL_POR_LISTA }, filaHeroeVacia),
+    topMenos: Array.from({ length: TOTAL_POR_LISTA }, filaHeroeVacia),
+    habilidades: {}, // { nombreHeroe: nivel }
+  };
+
+  /* ==========================================================================
+     3. UTILIDADES
+     ========================================================================== */
+
+  const normalizar = (texto) =>
+    texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+  const escaparAttr = (texto) =>
+    String(texto).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+  const rutaIcono = (nombre, carpeta = "iconos") =>
+    nombre ? `${carpeta}/${normalizar(nombre).replace(/[\s.]/g, "")}.png` : PLACEHOLDER;
+
+  const estaDentro = (x, y, caja) =>
+    x >= caja.x && x <= caja.x + caja.w && y >= caja.y && y <= caja.y + caja.h;
+
+  const cargarImagen = (src) =>
+    new Promise((resolve) => {
+      const img = new Image();
+      img.onload = img.onerror = () => resolve(img);
+      img.src = src;
+    });
+
+  /* ==========================================================================
+     4. CANVAS
+     ========================================================================== */
+
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+
+  let plantilla = null;
+  let marcasNivel = {};
+  let listo = false;
+  let renderPendiente = false;
+
+  /** Agrupa varias peticiones de redibujado en un único frame. */
+  function requestRender() {
+    if (renderPendiente) return;
+    renderPendiente = true;
+    requestAnimationFrame(() => {
+      renderPendiente = false;
+      render();
+    });
   }
-};
 
-let estado = {
-  btag: "USUARIO#1234",
-  genero: "",
-  prons: "",
-  cumpleanyos: "DD-MM-YYYY",
-  anyo: "",
-  plataforma: "",
-  país: "",
-  topMas: Array(10).fill().map(() => ({ nombre: "- Héroe -", horas: "", nivel: "" })),
-  topMenos: Array(10).fill().map(() => ({ nombre: "- Héroe -", horas: "", nivel: "" })),
-  maestria: Array(5).fill().map(() => ({ nombre: "- Héroe -", valor: "0" })),
-  horasModos: Array(6).fill(""),
-  dias: [],
+  /* Iconos cargados bajo demanda: se redibuja cuando terminan de cargar. */
+  const cacheIconos = new Map();
 
-  heroeFav: "",
-  heroeOdiado: "",
-  mapaFav: "",
-  mapaOdiado: "",
-  skinFav: "",
-  modoFav: "",
-
-  honor: 1,
-  competitivo: {
-    tanque: { rango: null, x: false, division: "", peak: "" },
-    dps: { rango: null, x: false, division: "", peak: "" },
-    apoyo: { rango: null, x: false, division: "", peak: "" },
-    filaAbierta: { rango: null, x: false, division: "", peak: "" },
-  },
-  habilidades: {},
-  horasRoles: Array(3).fill(""),
-};
-
-let heroeSeleccionadoActual = null;
-
-const COORDS = {
-  btag: { x: 221, y: 313 },
-  genero: { x: 169, y: 360 },
-  prons: { x: 248, y: 405 },
-  cumpleanyos: {x: 254, y: 451 },
-  anyo: { x: 268, y: 497 },
-  plataforma: { x: 250, y: 543 },
-  pais: { x: 127, y: 589 },
-
-  heroeFav: { x: 255, y: 740 },
-  heroeOdiado: { x: 255, y: 791 },
-  mapaFav: { x: 255, y: 842 },
-  mapaOdiado: { x: 255, y: 891 },
-  skinFav: { x: 255, y: 943 },
-  modoFav: { x: 255, y: 993 },
-
-  modos: {
-    "RÁPIDAS": { x: 225, y: 1543 },
-    "ARCADE": { x: 463, y: 1543 },
-    "COMPETITIVAS": { x: 225, y: 1599 },
-    "CUSTOM": { x: 463, y: 1599 },
-    "TOTAL": { x: 300, y: 1660 }
-  },
-
-  compTextos: {
-    tanque: { peakX: 1288, peakY: 336 },
-    dps: {  peakX: 1288, peakY: 411 },
-    apoyo: {  peakX: 1288, peakY: 485},
-    filaAbierta: {  peakX: 1288, peakY: 555 },
-  },
-  horasRoles: { x: 99, y: 1379, salto: 174 },
-
-
-  topMas: { xIcono: 1445, xHoras: 1529, xNivel: 1620, y: 337, salto: 64 },
-  topMenos: { xIcono: 1445, xHoras: 1529, xNivel: 1620, y: 1074, salto: 64 },
-};
-
-
-function dibujarCirculo(box) {
-  ctx.strokeStyle = "#ff1901";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(box.x + (box.w / 2 || 0), box.y + (box.h / 2 || 0), (box.w / 2 || box.r) + 5, 0, Math.PI * 2);
-  ctx.stroke();
-}
-
-function dibujarEquis(box) {
-  ctx.strokeStyle = "#000000";
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(box.x, box.y);
-  ctx.lineTo(box.x + box.w, box.y + box.h);
-  ctx.moveTo(box.x + box.w, box.y);
-  ctx.lineTo(box.x, box.y + box.h);
-  ctx.stroke();
-}
-
-function dibujarFiguraHabilidad(x, y, nivel) {
-  if (!nivel || nivel === "none") return;
-
-  const img = skillImagesObj[nivel];
-  
-  if (!img) return;
-
-  const anchoFigura = 85; 
-  const altoFigura = 85;
-
-  const posX = x - anchoFigura / 2;
-  const posY = y - altoFigura / 2;
-
-  ctx.drawImage(img, posX, posY, anchoFigura, altoFigura);
-}
-
-
-function dibujarLista(data, config) {
-  data.forEach((item, i) => {
-    if (item.nombre.startsWith("-")) return;
-    let y = config.y + i * config.salto;
-    
-    const src = getIconBlanco(item.nombre); 
-    dibujarImagenPerezosa(src, config.xIcono - 26, y - 35, 52, 52);
-
-    ctx.fillStyle = "white";
-    ctx.textAlign = "center";
-    ctx.font = "bold 22px Barlow";
-    
-    if (item.horas) {
-        ctx.fillText(item.horas, config.xHoras, y + 8); 
+  function dibujarIcono(src, x, y, w, h) {
+    let img = cacheIconos.get(src);
+    if (!img) {
+      img = new Image();
+      img.onload = requestRender;
+      img.src = src;
+      cacheIconos.set(src, img);
     }
-    if (item.nivel) {
-        ctx.fillText(item.nivel, config.xNivel, y + 8);
+    if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, x, y, w, h);
+  }
+
+  function dibujarTexto(texto, x, y, { px = 22, align = "left", color = "white" } = {}) {
+    if (!texto) return;
+    ctx.font = fuente(px);
+    ctx.textAlign = align;
+    ctx.fillStyle = color;
+    ctx.fillText(texto, x, y);
+  }
+
+  function dibujarCirculo(caja) {
+    const esCirculo = caja.r !== undefined;
+    const cx = esCirculo ? caja.x : caja.x + caja.w / 2;
+    const cy = esCirculo ? caja.y : caja.y + caja.h / 2;
+    const radio = (esCirculo ? caja.r : caja.w / 2) + 5;
+
+    ctx.strokeStyle = "#ff1901";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radio, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  function dibujarEquis({ x, y, w, h }) {
+    ctx.strokeStyle = "#000000";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + w, y + h);
+    ctx.moveTo(x + w, y);
+    ctx.lineTo(x, y + h);
+    ctx.stroke();
+  }
+
+  function dibujarCampos() {
+    for (const [clave, cfg] of Object.entries(CAMPOS_TEXTO)) {
+      const valor = estado.campos[clave];
+      dibujarTexto(cfg.mayusculas ? valor.toUpperCase() : valor, cfg.x, cfg.y, { px: cfg.px });
     }
-  });
-}
+  }
 
-function actualizar() {
-  ctx.drawImage(imgPlantilla, 0, 0);
-  ctx.fillStyle = "white";
+  function dibujarHorasRoles() {
+    estado.horasRoles.forEach((horas, i) => {
+      dibujarTexto(horas, HORAS_ROLES.x + i * HORAS_ROLES.salto, HORAS_ROLES.y, { align: "center" });
+    });
+  }
 
-  ctx.textAlign = "left";
-  ctx.font = "bold 24px Barlow";
-  ctx.fillText(estado.btag.toUpperCase(), COORDS.btag.x, COORDS.btag.y);
-  ctx.font = "bold 22px Barlow";
-  ctx.fillText(estado.genero, COORDS.genero.x, COORDS.genero.y);
-  ctx.fillText(estado.prons, COORDS.prons.x, COORDS.prons.y);
-  ctx.fillText(estado.cumpleanyos, COORDS.cumpleanyos.x, COORDS.cumpleanyos.y);
-  ctx.fillText(estado.anyo, COORDS.anyo.x, COORDS.anyo.y);
-  ctx.fillText(estado.plataforma, COORDS.plataforma.x, COORDS.plataforma.y);
-  ctx.fillText(estado.país, COORDS.pais.x, COORDS.pais.y);
-  ctx.fillText(estado.heroeFav, COORDS.heroeFav.x, COORDS.heroeFav.y);
-  ctx.fillText(estado.heroeOdiado, COORDS.heroeOdiado.x, COORDS.heroeOdiado.y);
-  ctx.fillText(estado.mapaFav, COORDS.mapaFav.x, COORDS.mapaFav.y);
-  ctx.fillText(estado.mapaOdiado, COORDS.mapaOdiado.x, COORDS.mapaOdiado.y);
-  ctx.fillText(estado.skinFav, COORDS.skinFav.x, COORDS.skinFav.y);
-  ctx.fillText(estado.modoFav, COORDS.modoFav.x, COORDS.modoFav.y);
-
-  ctx.textAlign = "center";
-  estado.horasRoles.forEach((h, i) => {
-    ctx.fillText(h, COORDS.horasRoles.x + (i * COORDS.horasRoles.salto), COORDS.horasRoles.y);
-  });
-  ctx.textAlign = "left";
-
-  dibujarLista(estado.topMas, COORDS.topMas);
-  dibujarLista(estado.topMenos, COORDS.topMenos);
-
-  ctx.textAlign = "center";
-  ctx.font = "bold 22px Barlow";  
-  estado.horasModos.forEach((h, i) => {
-    const nombreModo = MODOS[i];
-    const coordsTxt = COORDS.modos[nombreModo];
-    
-    if (coordsTxt) {
-      ctx.fillStyle = COLORES_MODOS[nombreModo] || "white";
-      ctx.fillText(h, coordsTxt.x, coordsTxt.y);
+  function dibujarHorasModos() {
+    for (const modo of MODOS) {
+      dibujarTexto(estado.horasModos[modo.id], modo.x, modo.y, { align: "center", color: modo.color });
     }
-  });
+  }
 
- 
+  function dibujarListaHeroes(items, cfg) {
+    items.forEach(({ heroe, nivel, horas }, i) => {
+      if (!heroe) return;
+      const y = cfg.y + i * cfg.salto;
+      dibujarIcono(rutaIcono(heroe, "iconos_blancos"), cfg.xIcono - 26, y - 35, 52, 52);
+      dibujarTexto(nivel, cfg.xNivel, y + 8, { align: "center" });
+      dibujarTexto(horas, cfg.xHoras, y + 8, { align: "center" });
+    });
+  }
 
-  const hActivo = HITBOXES_EXT.honor.find((h) => h.id === estado.honor);
-  if (hActivo) dibujarCirculo(hActivo);
+  function dibujarPeak(rol, peak) {
+    const tam = RANGOS_ANCHOS.has(peak) ? PEAK_TAM.ancho : PEAK_TAM.normal;
+    dibujarIcono(rutaIcono(peak), rol.peak.x - tam.dx, rol.peak.y - tam.dy, tam.w, tam.h);
+  }
 
- ["competitivo"].forEach((seccion) => {
-    const coordKey = seccion === "competitivo" ? "compTextos" : "estadioTextos";
-    Object.keys(estado[seccion]).forEach((rol) => {
-      const datos = estado[seccion][rol];
-      const hBox = HITBOXES_EXT[seccion][rol]; 
-      
-      if (datos.x) dibujarEquis(hBox.icono);
+  function dibujarCompetitivo() {
+    for (const rol of ROLES) {
+      const datos = estado.competitivo[rol.id];
+
+      if (datos.x) dibujarEquis(rol.icono);
       if (datos.rango) {
-        const rBox = hBox.rangos.find((r) => r.id === datos.rango);
-        if (rBox) dibujarCirculo(rBox);
+        const caja = rol.rangos.find((r) => r.id === datos.rango);
+        if (caja) dibujarCirculo(caja);
       }
-
-      const coordsTxt = COORDS[coordKey] ? COORDS[coordKey][rol] : null;
-      
-      if (coordsTxt) {
-        ctx.fillStyle = "white";
-        ctx.textAlign = "center";
-
-        ctx.font = "bold 40px Barlow";
-        ctx.fillText(datos.division || "", coordsTxt.divX, coordsTxt.divY + 5);
-
-        if (datos.peak && datos.peak !== "") {
-          const src = getIcon(datos.peak);
-          const RANGOS_GRANDES_COMP = ['Master', 'Granmaster', 'Champion', 'Top500'];
-          const RANGOS_MEDIO_EST = ['Profesional'];
-          const RANGOS_GRANDES_EST = ['Allstar', 'Leyenda', 'Challenger'];
-          let w, h, offsetX, offsetY;
-          
-          if (seccion === 'competitivo' && RANGOS_GRANDES_COMP.some(r => datos.peak.toLowerCase().includes(r.toLowerCase()))) {
-            w = 50; h = 37; offsetX = 25; offsetY = 32;
-          } else if (seccion === 'estadio' && RANGOS_GRANDES_EST.some(r => datos.peak.toLowerCase().includes(r.toLowerCase()))) {
-            w = Math.round(37 * 1.2); h = Math.round(37 * 1.2); offsetX = Math.round(37 * 1.2 / 2); offsetY = Math.round(37 * 1.2 / 2) + 13;
-          } else if (seccion === 'estadio' && RANGOS_MEDIO_EST.some(r => datos.peak.toLowerCase().includes(r.toLowerCase()))) {
-            w = Math.round(37 * 1.1); h = Math.round(37 * 1.1); offsetX = Math.round(37 * 1.1 / 2); offsetY = Math.round(37 * 1.1 / 2) + 14;
-          } else {
-            w = 37; h = 37; offsetX = 18; offsetY = 32;
-          }
-          dibujarImagenPerezosa(src, coordsTxt.peakX - offsetX, coordsTxt.peakY - offsetY, w, h);
-        }
-      }
-    });
-  });
-
-  Object.keys(estado.habilidades).forEach((nombre) => {
-    const h = GRID_HEROES.find((gh) => gh.nombre === nombre);
-    if (h) {
-      const nivelHabilidad = estado.habilidades[nombre];
-      dibujarFiguraHabilidad(h.x, h.y, nivelHabilidad);
-    }
-  });
-
-}
-
-const getIcon = (n) => {
-  if (n.startsWith("-")) return "placeHolder.png";
-  return `iconos/${n
-    .toLowerCase()
-    .replace(/[\s\.]/g, "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")}.png`;
-};
-
-const getIconBlanco = (n) => {
-  if (n.startsWith("-")) return "placeHolder.png";
-  // CAMBIA "iconos_blancos/" por la carpeta donde tengas estas nuevas imágenes
-  return `iconos_blancos/${n
-    .toLowerCase()
-    .replace(/[\s\.]/g, "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")}.png`; 
-};
-
-canvas.addEventListener("mousedown", (e) => {
-
-  const rect = canvas.getBoundingClientRect();
-  const x = Math.round((e.clientX - rect.left) * (canvas.width / rect.width));
-  const y = Math.round((e.clientY - rect.top) * (canvas.height / rect.height));
-  
- console.log(`x=${x}, y=${y}`);
-
-  const isHit = (box) =>
-    x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h;
-  const menu = document.getElementById("mini-menu");
-
-  const heroeEncontrado = GRID_HEROES.find(
-    (h) => Math.hypot(x - h.x, y - h.y) < 30,
-  );
-  
-  if (heroeEncontrado) {
-    heroeSeleccionadoActual = heroeEncontrado.nombre;
-
-    menu.style.opacity = "0";
-    menu.style.display = "block";
-
-    const menuWidth = menu.offsetWidth;
-    const menuHeight = menu.offsetHeight;
-    const windowWidth = window.innerWidth;
-    const windowHeight = window.innerHeight;
-
-    let posX = e.pageX;
-    let posY = e.pageY;
-
-    if (e.clientX + menuWidth > windowWidth) {
-      posX = posX - menuWidth;
-    }
-    if (e.clientY + menuHeight > windowHeight) {
-      posY = posY - menuHeight;
-    }
-
-    menu.style.left = `${posX}px`;
-    menu.style.top = `${posY}px`;
-    menu.style.opacity = "1";
-
-    return;
-  } else {
-    if (!menu.contains(e.target)) {
-      menu.style.display = "none";
+      if (datos.peak) dibujarPeak(rol, datos.peak);
     }
   }
 
-  HITBOXES_EXT.honor.forEach((b) => {
-    if (Math.hypot(x - b.x, y - b.y) < b.r) estado.honor = b.id;
-  });
-
-  
-  ["competitivo"].forEach((sec) => {
-    if(!HITBOXES_EXT[sec]) return;
-    Object.keys(HITBOXES_EXT[sec]).forEach((rol) => {
-      const hBox = HITBOXES_EXT[sec][rol];
-      if (isHit(hBox.icono)) {
-        estado[sec][rol].x = !estado[sec][rol].x;
-        if (estado[sec][rol].x) estado[sec][rol].rango = null;
-      }
-      hBox.rangos.forEach((r) => {
-        if (isHit(r)) {
-          estado[sec][rol].rango = r.id;
-          estado[sec][rol].x = false;
-        }
-      });
-    });
-  });
-
-  actualizar();
-});
-
-document.getElementById("mini-menu").addEventListener("click", (e) => {
-  const opt = e.target.closest(".menu-option");
-  if (!opt) return;
-  const nivel = opt.getAttribute("data-nivel");
-  if (nivel === "none") delete estado.habilidades[heroeSeleccionadoActual];
-  else estado.habilidades[heroeSeleccionadoActual] = nivel;
-  document.getElementById("mini-menu").style.display = "none";
-  actualizar();
-});
-
-function selectHero(tipo, i, h) {
-  estado[tipo][i].nombre = h;
-  init();
-  actualizar();
-}
-function updateVal(tipo, i, campo, v) {
-  estado[tipo][i][campo] = v;
-  actualizar();
-}
-function updateModo(i, v) {
-  estado.horasModos[i] = v;
-  actualizar();
-}
-
-function init() {
-  renderSeccion("cont-topMas", estado.topMas, "topMas");
-  renderSeccion("cont-topMenos", estado.topMenos, "topMenos");
-  renderGridRangos("grid-competitivo", ["tanque", "dps", "apoyo", "filaAbierta"], "competitivo");
-  renderModos();
-}
-
-function renderSeccion(idCont, arr, tipo) {
-  const cont = document.getElementById(idCont);
-  if (!cont) return;
-  cont.innerHTML = arr
-    .map(
-      (item, i) => `
-        <div class="custom-select-container">
-            <div style="display: grid; grid-template-columns: 1fr 60px 60px; gap: 5px; margin-bottom: 8px;">
-                <div class="select-box" onclick="toggleDrop('${tipo}-${i}')" style="padding: 5px;">
-                    <img src="${getIcon(item.nombre)}" class="icon-ui" style="width: 28px; height: 28px;" onerror="this.src='placeHolder.png'">
-                    <span style="font-size: 1rem;">${item.nombre}</span>
-                </div>
-                
-                <input type="text" value="${item.horas}" placeholder="Nvl" oninput="updateVal('${tipo}', ${i}, 'horas', this.value)" class="input-valor" style="margin:0; text-align:center; font-size: 0.9rem;">
-                <input type="text" value="${item.nivel}" placeholder="Hrs" oninput="updateVal('${tipo}', ${i}, 'nivel', this.value)" class="input-valor" style="margin:0; text-align:center; font-size: 0.9rem;">
-                
-                <div id="drop-${tipo}-${i}" class="select-items">
-                    <input type="text" placeholder="Buscar héroe..." class="search-bar" 
-                           onkeyup="filtrarHeroes('${tipo}-${i}', this.value)"
-                           onclick="event.stopPropagation()">
-                    
-                    <div class="heroes-list">
-                        ${HEROES.map(
-                          (h) => `
-                            <div class="opcion-heroe" onclick="selectHero('${tipo}', ${i}, '${h}')">
-                                <img src="${getIcon(h)}" class="icon-ui">
-                                <span>${h}</span>
-                            </div>`,
-                        ).join("")}
-                    </div>
-                </div>
-            </div>
-        </div>`,
-    )
-    .join("");
-}
-
-function renderModos() {
-  const cont = document.getElementById("lista-modos");
-  if (!cont) return;
-  cont.innerHTML = MODOS.map(
-    (m, i) =>
-      `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><label>${m}</label><input type="text" value="${estado.horasModos[i]}" oninput="updateModo(${i}, this.value)" style="width:80px;text-align:center;"></div>`,
-  ).join("");
-}
-
-function toggleDrop(id) {
-  const el = document.getElementById(`drop-${id}`);
-  const isVisible = el && el.style.display === "block";
-
-  document.querySelectorAll(".select-items").forEach((d) => {
-    d.style.display = "none";
-  });
-
-  if (el && !isVisible) {
-    el.style.display = "block";
-
-    const parentRect = el.parentElement.getBoundingClientRect();
-    const dropdownHeight = 200;
-    const windowHeight = window.innerHeight;
-
-    if (parentRect.bottom + dropdownHeight > windowHeight) {
-      el.style.top = "auto";
-      el.style.bottom = "100%";
-      el.style.marginBottom = "5px";
-    } else {
-      el.style.top = "100%";
-      el.style.bottom = "auto";
-      el.style.marginBottom = "0";
+  function dibujarHabilidades() {
+    for (const [nombre, nivel] of Object.entries(estado.habilidades)) {
+      const heroe = HEROE_POR_NOMBRE.get(nombre);
+      const marca = marcasNivel[nivel];
+      if (!heroe || !marca) continue;
+      ctx.drawImage(
+        marca,
+        heroe.x - TAM_MARCA_NIVEL / 2,
+        heroe.y - TAM_MARCA_NIVEL / 2,
+        TAM_MARCA_NIVEL,
+        TAM_MARCA_NIVEL,
+      );
     }
   }
-}
 
-document.getElementById("in-btag").oninput = (e) => {
-  estado.btag = e.target.value;
-  actualizar();
-};
-document.getElementById("in-prons").oninput = (e) => {
-  estado.prons = e.target.value;
-  actualizar();
-};
-document.getElementById("in-anyo").oninput = (e) => {
-  estado.anyo = e.target.value;
-  actualizar();
-};
+  function render() {
+    if (!listo) return;
 
-document.getElementById("btn-descargar").onclick = function () {
-  this.innerHTML = "Generando...";
-  this.disabled = true;
-  setTimeout(() => {
-    const link = document.createElement("a");
-    link.download = "tarjeta_ow.png";
-    link.href = canvas.toDataURL();
-    link.click();
-    this.innerHTML = "Descargar Tarjeta";
-    this.disabled = false;
-  }, 800);
-};
+    ctx.drawImage(plantilla, 0, 0);
 
-function filtrarHeroes(id, texto) {
-  const lista = document.querySelector(`#drop-${id} .heroes-list`);
-  const opciones = lista.querySelectorAll(".opcion-heroe");
-  const filtro = texto.toLowerCase();
+    dibujarCampos();
+    dibujarHorasRoles();
+    dibujarHorasModos();
+    dibujarListaHeroes(estado.topMas, LISTAS.topMas);
+    dibujarListaHeroes(estado.topMenos, LISTAS.topMenos);
 
-  opciones.forEach((opcion) => {
-    const nombreHeroe = opcion.querySelector("span").innerText.toLowerCase();
-    if (nombreHeroe.includes(filtro)) {
-      opcion.style.display = "flex";
-    } else {
-      opcion.style.display = "none";
-    }
-  });
-}
+    const honor = HONOR.find((h) => h.id === estado.honor);
+    if (honor) dibujarCirculo(honor);
 
-const RANGOS_COMP = ["Bronce", "Plata", "Oro", "Platino", "Esmeralda", "Diamante", "Master", "Granmaster", "Champion"];
-
-function renderGridRangos(idCont, roles, seccion) {
-  const cont = document.getElementById(idCont);
-  if (!cont) return;
-
-  let html = `<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; font-size: 0.8rem; align-items: center; justify-items: center;">
-    <span>Rol</span><span>Peak</span>`;
-
-  roles.forEach(rol => {
-    const nombreRol = rol === 'filaAbierta' ? 'Fila Abierta' : rol.charAt(0).toUpperCase() + rol.slice(1);
-    const valorPeak = estado[seccion][rol].peak;
-    const iconPeak = valorPeak ? getIcon(valorPeak) : '';
-
-    html += `
-    <span>${nombreRol}</span>
-    
-    <div class="custom-select-container" style="position:relative; width: 100%; max-width: 70px;">
-      <div class="select-box" onclick="toggleDropPeak('${seccion}-${rol}')" style="display:flex; justify-content:center; align-items:center; height:53px; width:100%; padding:5px; box-sizing:border-box;">
-        <img id="img-peak-${seccion}-${rol}" src="${iconPeak}" style="${iconPeak ? 'display:block;' : 'display:none;'} width:40px; height:40px; object-fit:contain; margin:0;" onerror="this.src='placeHolder.png'">
-      </div>
-      <div id="drop-peak-${seccion}-${rol}" class="select-items" style="display:none; position:absolute; top:100%; left:50%; transform:translateX(-50%); width:80px; z-index:99; overflow-x:hidden;">
-        <div class="opcion-heroe" onclick="selectPeak('${seccion}','${rol}','')" style="justify-content:center;">
-          <span>--</span>
-        </div>
-        ${(seccion === 'estadio' ? RANGOS_ESTADIO : RANGOS_COMP).map(r => `
-          <div class="opcion-heroe" onclick="selectPeak('${seccion}','${rol}','${r}')" style="justify-content:center;">
-            <img src="${getIcon(r)}" class="icon-ui" onerror="this.src='placeHolder.png'">
-          </div>`).join('')}
-      </div>
-    </div>
-    `;
-  });
-
-  html += `</div>`;
-  cont.innerHTML = html;
-
-}
-
-function toggleDropPeak(id) {
-  const el = document.getElementById(`drop-peak-${id}`);
-  const isVisible = el && el.style.display === 'block';
-  document.querySelectorAll('[id^="drop-peak-"]').forEach(d => d.style.display = 'none');
-  if (el && !isVisible) el.style.display = 'block';
-}
-
-function selectPeak(seccion, rol, rango) {
-  estado[seccion][rol].peak = rango;
-  const img = document.getElementById(`img-peak-${seccion}-${rol}`);
-  if (img) {
-    if (rango === '') {
-      img.style.display = 'none';
-      img.src = '';
-    } else {
-      img.style.display = 'block';
-      img.src = getIcon(rango);
-    }
+    dibujarCompetitivo();
+    dibujarHabilidades();
   }
-  document.getElementById(`drop-peak-${seccion}-${rol}`).style.display = 'none';
-  actualizar();
-}
 
-const setupInput = (id, field) => {
-    const el = document.getElementById(id);
-    if (el) {
-        el.oninput = (e) => { 
-            estado[field] = e.target.value; 
-            actualizar(); 
-        };
-    }
-};
+  /* ==========================================================================
+     5. INTERACCIÓN CON EL CANVAS
+     ========================================================================== */
 
-setupInput("in-plataforma", "plataforma");
-setupInput("in-pais", "país");
-setupInput("in-heroeFav", "heroeFav");
-setupInput("in-heroeOdiado", "heroeOdiado");
-setupInput("in-mapaFav", "mapaFav");
-setupInput("in-mapaOdiado", "mapaOdiado");
-setupInput("in-skinFav", "skinFav");
-setupInput("in-modoFav", "modoFav");
-setupInput("in-genero", "genero");
-setupInput("in-cumpleanyos", "cumpleanyos");
+  const menuNivel = document.getElementById("mini-menu");
+  let heroeSeleccionado = null;
 
-[0, 1, 2].forEach((i) => {
-  const el = document.getElementById(`in-horas-${i}`);
-  if (el) {
-    el.oninput = (e) => {
-      estado.horasRoles[i] = e.target.value;
-      actualizar();
+  function posicionEnCanvas(evento) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: Math.round((evento.clientX - rect.left) * (canvas.width / rect.width)),
+      y: Math.round((evento.clientY - rect.top) * (canvas.height / rect.height)),
     };
   }
-});
 
-init();
+  function abrirMenuNivel(evento, nombreHeroe) {
+    heroeSeleccionado = nombreHeroe;
+
+    // Se muestra invisible para poder medirlo y evitar que se salga de la ventana.
+    menuNivel.style.visibility = "hidden";
+    menuNivel.hidden = false;
+
+    let left = evento.pageX;
+    let top = evento.pageY;
+    if (evento.clientX + menuNivel.offsetWidth > window.innerWidth) left -= menuNivel.offsetWidth;
+    if (evento.clientY + menuNivel.offsetHeight > window.innerHeight) top -= menuNivel.offsetHeight;
+
+    menuNivel.style.left = `${left}px`;
+    menuNivel.style.top = `${top}px`;
+    menuNivel.style.visibility = "";
+  }
+
+  const ocultarMenuNivel = () => {
+    menuNivel.hidden = true;
+  };
+
+  function aplicarNivel(nivel) {
+    if (!heroeSeleccionado) return;
+    if (nivel === "none") delete estado.habilidades[heroeSeleccionado];
+    else estado.habilidades[heroeSeleccionado] = nivel;
+    ocultarMenuNivel();
+    requestRender();
+  }
+
+  function procesarClicCompetitivo(x, y) {
+    for (const rol of ROLES) {
+      const datos = estado.competitivo[rol.id];
+
+      if (estaDentro(x, y, rol.icono)) {
+        datos.x = !datos.x;
+        if (datos.x) datos.rango = null;
+      }
+      for (const caja of rol.rangos) {
+        if (estaDentro(x, y, caja)) {
+          datos.rango = caja.id;
+          datos.x = false;
+        }
+      }
+    }
+  }
+
+  canvas.addEventListener("click", (e) => {
+    const { x, y } = posicionEnCanvas(e);
+
+    const heroe = GRID_HEROES.find((h) => Math.hypot(x - h.x, y - h.y) < RADIO_CLIC_HEROE);
+    if (heroe) {
+      abrirMenuNivel(e, heroe.nombre);
+      return;
+    }
+
+    ocultarMenuNivel();
+
+    const honor = HONOR.find((h) => Math.hypot(x - h.x, y - h.y) < h.r);
+    if (honor) estado.honor = honor.id;
+
+    procesarClicCompetitivo(x, y);
+    requestRender();
+  });
+
+  /* ==========================================================================
+     6. PANEL DE CONTROLES
+     ========================================================================== */
+
+  const panel = document.getElementById("controls");
+
+  /* --- Plantillas HTML --------------------------------------------------- */
+
+  // Se construye una sola vez y se reutiliza en las 20 filas de héroes.
+  const HTML_OPCIONES_HEROES = HEROES.map(
+    (h) => `
+      <button type="button" class="opcion-heroe" data-action="select-hero"
+              data-heroe="${h}" data-busqueda="${normalizar(h)}">
+        <img class="icon-ui" src="${rutaIcono(h)}" alt="" loading="lazy">
+        <span>${h}</span>
+      </button>`,
+  ).join("");
+
+  const htmlFilaHeroe = (lista, i) => {
+    const { heroe, nivel, horas } = estado[lista][i];
+    return `
+      <div class="hero-row dropdown" data-lista="${lista}" data-index="${i}">
+        <button type="button" class="select-box" data-action="toggle-dropdown">
+          <img class="icon-ui" src="${rutaIcono(heroe)}" alt="">
+          <span class="hero-name">${heroe ?? "- Héroe -"}</span>
+        </button>
+        <input type="text" data-lista="${lista}" data-index="${i}" data-campo="nivel"
+               value="${escaparAttr(nivel)}" placeholder="Nvl" aria-label="Nivel">
+        <input type="text" data-lista="${lista}" data-index="${i}" data-campo="horas"
+               value="${escaparAttr(horas)}" placeholder="Hrs" aria-label="Horas">
+        <div class="select-items">
+          <input type="text" class="search-bar" data-filtro placeholder="Buscar héroe...">
+          <div class="heroes-list">${HTML_OPCIONES_HEROES}</div>
+        </div>
+      </div>`;
+  };
+
+  const htmlFilaPeak = (rol) => `
+    <span>${rol.etiqueta}</span>
+    <div class="peak-cell dropdown" data-rol="${rol.id}">
+      <button type="button" class="select-box peak-box" data-action="toggle-dropdown"
+              aria-label="Peak ${rol.etiqueta}">
+        <img alt="" hidden>
+      </button>
+      <div class="select-items peak-drop">
+        <button type="button" class="opcion-heroe" data-action="select-peak" data-rango="">
+          <span>--</span>
+        </button>
+        ${RANGOS_PEAK.map(
+          (r) => `
+        <button type="button" class="opcion-heroe" data-action="select-peak" data-rango="${r}">
+          <img class="icon-ui" src="${rutaIcono(r)}" alt="${r}">
+        </button>`,
+        ).join("")}
+      </div>
+    </div>`;
+
+  /* --- Render inicial ---------------------------------------------------- */
+
+  function renderPanel() {
+    for (const lista of Object.keys(LISTAS)) {
+      document.getElementById(`cont-${lista}`).innerHTML = estado[lista]
+        .map((_, i) => htmlFilaHeroe(lista, i))
+        .join("");
+    }
+
+    document.getElementById("grid-competitivo").innerHTML =
+      "<span>Rol</span><span>Peak</span>" + ROLES.map(htmlFilaPeak).join("");
+
+    document.getElementById("lista-modos").innerHTML = MODOS.map(
+      (m, i) => `
+      <div class="modo-row">
+        <label for="horas-modo-${i}">${m.id}</label>
+        <input type="text" id="horas-modo-${i}" data-modo="${m.id}"
+               value="${escaparAttr(estado.horasModos[m.id])}">
+      </div>`,
+    ).join("");
+  }
+
+  /* --- Desplegables ------------------------------------------------------ */
+
+  function filtrarHeroes(input) {
+    const consulta = normalizar(input.value.trim());
+    input
+      .closest(".select-items")
+      .querySelectorAll(".opcion-heroe")
+      .forEach((opcion) => {
+        opcion.hidden = !opcion.dataset.busqueda.includes(consulta);
+      });
+  }
+
+  function cerrarDropdowns() {
+    document.querySelectorAll(".select-items.abierto").forEach((drop) => {
+      drop.classList.remove("abierto", "hacia-arriba");
+      const buscador = drop.querySelector(".search-bar");
+      if (buscador && buscador.value) {
+        buscador.value = "";
+        filtrarHeroes(buscador);
+      }
+    });
+  }
+
+  function alternarDropdown(contenedor) {
+    const drop = contenedor.querySelector(".select-items");
+    const estabaAbierto = drop.classList.contains("abierto");
+
+    cerrarDropdowns();
+    if (estabaAbierto) return;
+
+    drop.classList.add("abierto");
+    const espacioDebajo = window.innerHeight - contenedor.getBoundingClientRect().bottom;
+    drop.classList.toggle("hacia-arriba", espacioDebajo < ALTO_DROPDOWN);
+  }
+
+  function fijarImagen(img, src) {
+    delete img.dataset.fallback;
+    img.src = src;
+  }
+
+  function seleccionarHeroe(contenedor, heroe) {
+    const { lista, index } = contenedor.dataset;
+    estado[lista][index].heroe = heroe;
+    contenedor.querySelector(".hero-name").textContent = heroe;
+    fijarImagen(contenedor.querySelector(".select-box img"), rutaIcono(heroe));
+    cerrarDropdowns();
+    requestRender();
+  }
+
+  function seleccionarPeak(contenedor, rango) {
+    estado.competitivo[contenedor.dataset.rol].peak = rango;
+
+    const img = contenedor.querySelector(".peak-box img");
+    if (rango) {
+      fijarImagen(img, rutaIcono(rango));
+      img.hidden = false;
+    } else {
+      img.removeAttribute("src");
+      img.hidden = true;
+    }
+    cerrarDropdowns();
+    requestRender();
+  }
+
+  /* --- Eventos delegados ------------------------------------------------- */
+
+  // Entradas de texto del panel.
+  panel.addEventListener("input", (e) => {
+    const el = e.target;
+    const { field, modo, rolHoras, lista, index, campo } = el.dataset;
+
+    if (el.dataset.filtro !== undefined) return filtrarHeroes(el);
+
+    if (field) estado.campos[field] = el.value;
+    else if (modo) estado.horasModos[modo] = el.value;
+    else if (rolHoras !== undefined) estado.horasRoles[Number(rolHoras)] = el.value;
+    else if (lista) estado[lista][Number(index)][campo] = el.value;
+    else return;
+
+    requestRender();
+  });
+
+  // Si un icono no existe se muestra el placeholder (el evento `error` no burbujea: captura).
+  panel.addEventListener(
+    "error",
+    (e) => {
+      const img = e.target;
+      if (img instanceof HTMLImageElement && !img.dataset.fallback) {
+        img.dataset.fallback = "1";
+        img.src = PLACEHOLDER;
+      }
+    },
+    true,
+  );
+
+  // Acciones declaradas con `data-action` (desplegables y menú de nivel).
+  document.addEventListener("click", (e) => {
+    const accion = e.target.closest("[data-action]");
+
+    if (accion) {
+      const contenedor = accion.closest(".dropdown");
+      switch (accion.dataset.action) {
+        case "toggle-dropdown": return alternarDropdown(contenedor);
+        case "select-hero":     return seleccionarHeroe(contenedor, accion.dataset.heroe);
+        case "select-peak":     return seleccionarPeak(contenedor, accion.dataset.rango);
+        case "set-nivel":       return aplicarNivel(accion.dataset.nivel);
+      }
+      return;
+    }
+
+    // Clic fuera: cerrar lo que esté abierto.
+    if (!e.target.closest(".dropdown")) cerrarDropdowns();
+    if (e.target !== canvas && !e.target.closest("#mini-menu")) ocultarMenuNivel();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    cerrarDropdowns();
+    ocultarMenuNivel();
+  });
+
+  /* --- Guía y descarga --------------------------------------------------- */
+
+  const modalGuia = document.getElementById("modal-guia");
+  document.getElementById("btn-guia").addEventListener("click", () => modalGuia.showModal());
+  modalGuia.addEventListener("click", (e) => {
+    if (e.target === modalGuia) modalGuia.close(); // clic en el fondo
+  });
+
+  const btnDescargar = document.getElementById("btn-descargar");
+  const etiquetaDescargar = btnDescargar.textContent;
+
+  /** Espera a los iconos que aún se estén cargando para que ninguno falte en el PNG. */
+  const esperarIconosPendientes = () =>
+    Promise.all(
+      [...cacheIconos.values()]
+        .filter((img) => !img.complete)
+        .map(
+          (img) =>
+            new Promise((resolve) => {
+              img.addEventListener("load", resolve, { once: true });
+              img.addEventListener("error", resolve, { once: true });
+            }),
+        ),
+    );
+
+  const nombreArchivo = () => {
+    const btag = estado.campos.btag.trim().replace(/[^\w-]+/g, "-").replace(/^-|-$/g, "");
+    return btag ? `tarjeta_${btag}.png` : "tarjeta_ow.png";
+  };
+
+  const canvasABlob = () =>
+    new Promise((resolve, reject) =>
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("toBlob devolvió null"))), "image/png"),
+    );
+
+  btnDescargar.addEventListener("click", async () => {
+    btnDescargar.disabled = true;
+    btnDescargar.textContent = "Generando...";
+
+    try {
+      render();                          // dispara la carga de cualquier icono que falte
+      await esperarIconosPendientes();
+      render();                          // dibujo definitivo con todo cargado
+
+      const url = URL.createObjectURL(await canvasABlob());
+      const enlace = document.createElement("a");
+      enlace.href = url;
+      enlace.download = nombreArchivo();
+      enlace.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      console.error("No se pudo generar la imagen:", error);
+    } finally {
+      btnDescargar.textContent = etiquetaDescargar;
+      btnDescargar.disabled = false;
+    }
+  });
+
+  /* ==========================================================================
+     7. ARRANQUE
+     ========================================================================== */
+
+  async function iniciar() {
+    renderPanel();
+
+    const [imgPlantilla, imgsNivel] = await Promise.all([
+      cargarImagen("Plantilla.png"),
+      Promise.all(NIVELES.map((nivel) => cargarImagen(`${nivel}.png`))),
+      document.fonts.load(fuente(24)).catch(() => {}),
+    ]);
+
+    plantilla = imgPlantilla;
+    marcasNivel = Object.fromEntries(NIVELES.map((nivel, i) => [nivel, imgsNivel[i]]));
+
+    canvas.width = plantilla.naturalWidth;
+    canvas.height = plantilla.naturalHeight;
+    listo = true;
+
+    render();
+    document.fonts.ready.then(requestRender);
+  }
+
+  iniciar();
+})();
