@@ -12,11 +12,11 @@
   const HEROES = [
     "Ana", "Anran", "Ashe", "Baptiste", "Bastion", "Brigitte", "Cassidy", "Doctrine",
     "D.Mon", "D.Va", "Domina", "Doomfist", "Echo", "Emre", "Freja", "Genji", "Hanzo",
-    "Hazard", "Illari", "Jetpack Cat", "JQ", "Junkrat", "Juno", "Kiriko", "Lifeweaver",
-    "Lúcio", "Mauga", "Mei", "Mercy", "Mizuki", "Moira", "Orisa", "Pharah", "Ramattra",
-    "Reaper", "Reinhardt", "Roadhog", "Shion", "Sierra", "Sigma", "Sojourn",
-    "Soldado 76", "Sombra", "Symmetra", "Torbjörn", "Tracer", "Vendetta", "Venture",
-    "Widow", "Winston", "WB", "Wuyang", "Zarya", "Zenyatta",
+    "Hazard", "Hudson", "Illari", "Jetpack Cat", "JQ", "Junkrat", "Juno", "Kiriko",
+    "Lifeweaver", "Lúcio", "Mauga", "Mei", "Mercy", "Mizuki", "Moira", "Orisa",
+    "Pharah", "Ramattra","Reaper", "Reinhardt", "Roadhog", "Shion", "Sierra", "Sigma",
+    "Sojourn", "Soldado 76", "Sombra", "Symmetra", "Torbjörn", "Tracer", "Vendetta",
+    "Venture", "Widow", "Winston", "WB", "Wuyang", "Zarya", "Zenyatta",
   ];
 
   const MODOS = [
@@ -88,15 +88,15 @@
 
   const GRID_HEROES = [
     // Tanques
-    ...fila(854, [["D.Mon", 591], ["D.Va", 680], ["Domina", 769], ["Doomfist", 858], ["Hazard", 947], ["JQ", 1036], ["Mauga", 1125], ["Orisa", 1214], ["Ramattra", 1303]]),
+    ...fila(853.5, [["D.Mon", 591], ["D.Va", 680], ["Domina", 769], ["Doomfist", 858], ["Hazard", 947], ["JQ", 1036], ["Mauga", 1125], ["Orisa", 1214], ["Ramattra", 1303]]),
     ...fila(949, [["Reinhardt", 724.5], ["Roadhog", 813.5], ["Sigma", 901.5], ["Winston", 989.5], ["WB", 1078.5], ["Zarya", 1167.5]]),
     // DPS
-    ...fila(1117, [["Anran", 594], ["Ashe", 683], ["Bastion", 772], ["Cassidy", 858], ["Echo", 947], ["Emre", 1036], ["Freja", 1124], ["Genji", 1212], ["Hanzo", 1301]]),
-    ...fila(1212, [["Junkrat", 595], ["Mei", 683], ["Pharah", 772], ["Reaper", 859], ["Shion", 948], ["Sierra", 1037], ["Sojourn", 1124], ["Soldado 76", 1212.5], ["Symmetra", 1302]]),
-    ...fila(1306, [["Torbjörn", 772], ["Tracer", 859], ["Vendetta", 948], ["Venture", 1037], ["Widow", 1124]]),
+    ...fila(1117, [["Anran", 591.5], ["Ashe", 680], ["Bastion", 770], ["Cassidy", 858], ["Echo", 947], ["Emre", 1036], ["Freja", 1124], ["Genji", 1212], ["Hanzo", 1301]]),
+    ...fila(1212, [["Hudson", 591.5], ["Junkrat", 680], ["Mei", 769], ["Pharah", 858], ["Reaper", 948], ["Shion", 1037], ["Sierra", 1124], ["Sojourn", 1212.5], ["Soldado 76", 1302]]),
+    ...fila(1306, [["Symmetra", 721.5], ["Torbjörn", 814.5], ["Tracer", 903.5], ["Vendetta", 993], ["Venture", 1082], ["Widow", 1172]]),
     // Apoyo
-    ...fila(1496, [["Ana", 596], ["Baptiste", 683.5], ["Brigitte", 772], ["Doctrine", 861], ["Illari", 949], ["Jetpack Cat", 1038], ["Juno", 1125], ["Kiriko", 1214], ["Lifeweaver", 1301]]),
-    ...fila(1589, [["Lúcio", 683.5], ["Mercy", 773], ["Mizuki", 861.5], ["Moira", 949], ["Sombra", 1038], ["Wuyang", 1128], ["Zenyatta", 1214]]),
+    ...fila(1496, [["Ana", 596], ["Baptiste", 684], ["Brigitte", 772], ["Doctrine", 861], ["Illari", 949], ["Jetpack Cat", 1038], ["Juno", 1125], ["Kiriko", 1214], ["Lifeweaver", 1301]]),
+    ...fila(1589, [["Lúcio", 683.5], ["Mercy", 773], ["Mizuki", 862.5], ["Moira", 950], ["Sombra", 1038], ["Wuyang", 1128], ["Zenyatta", 1214]]),
   ];
   const HEROE_POR_NOMBRE = new Map(GRID_HEROES.map((h) => [h.nombre, h]));
 
